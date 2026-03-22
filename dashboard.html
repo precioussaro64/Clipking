@@ -1,0 +1,683 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard - ClipKing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: {
+                            900: '#0a0a1a',
+                            800: '#12122a',
+                            700: '#1a1a3e',
+                            600: '#252550',
+                            500: '#303060',
+                        },
+                        gold: {
+                            400: '#f4d03f',
+                            500: '#e5b80b',
+                            600: '#d4a017',
+                            700: '#b8860b',
+                        },
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-in': 'slideIn 0.3s ease-out',
+                        'progress': 'progress 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px #e5b80b, 0 0 20px #e5b80b' },
+                            '100%': { boxShadow: '0 0 20px #f4d03f, 0 0 40px #f4d03f' },
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateX(-100%)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        progress: {
+                            '0%': { width: '0%', left: '0%' },
+                            '50%': { width: '70%', left: '15%' },
+                            '100%': { width: '100%', left: '100%' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #12122a 50%, #0a0a1a 100%);
+            min-height: 100vh;
+        }
+        
+        .glass {
+            background: rgba(26, 26, 62, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .glass-card {
+            background: rgba(26, 26, 62, 0.3);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(229, 184, 11, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            background: rgba(26, 26, 62, 0.5);
+            border-color: rgba(229, 184, 11, 0.4);
+            transform: translateY(-4px);
+        }
+        
+        .gold-gradient {
+            background: linear-gradient(135deg, #f4d03f 0%, #e5b80b 50%, #d4a017 100%);
+        }
+        
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #f4d03f 0%, #e5b80b 50%, #d4a017 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gold-glow-hover:hover {
+            box-shadow: 0 0 30px rgba(244, 208, 63, 0.5), 0 0 60px rgba(229, 184, 11, 0.3);
+        }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #f4d03f 0%, #e5b80b 50%, #d4a017 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #f7dc6f 0%, #f4d03f 50%, #e5b80b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(229, 184, 11, 0.5);
+        }
+        
+        .sidebar-link {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: rgba(229, 184, 11, 0.1);
+            border-right: 3px solid #e5b80b;
+        }
+        
+        .sidebar-link:hover .sidebar-icon,
+        .sidebar-link.active .sidebar-icon {
+            color: #f4d03f;
+            filter: drop-shadow(0 0 8px rgba(244, 208, 63, 0.5));
+        }
+        
+        .input-field {
+            background: rgba(10, 10, 26, 0.6);
+            border: 1px solid rgba(229, 184, 11, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(229, 184, 11, 0.6);
+            box-shadow: 0 0 20px rgba(229, 184, 11, 0.2);
+        }
+        
+        .viral-badge {
+            background: linear-gradient(135deg, rgba(244, 208, 63, 0.2) 0%, rgba(229, 184, 11, 0.15) 100%);
+            border: 1px solid rgba(229, 184, 11, 0.4);
+        }
+        
+        .processing-badge {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.15) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+        
+        .completed-badge {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(22, 163, 74, 0.15) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+        
+        .loading-bar {
+            height: 4px;
+            background: rgba(229, 184, 11, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .loading-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 30%;
+            background: linear-gradient(90deg, #f4d03f, #e5b80b);
+            border-radius: 2px;
+            animation: shimmer 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -30%; }
+            100% { left: 100%; }
+        }
+        
+        .clip-thumbnail {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .clip-thumbnail::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(10, 10, 26, 0.9) 0%, transparent 50%);
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<script src="https://www.kimi.com/sdk-seed.js" defer=""></script></head>
+<body class="text-white">
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 bg-midnight-800/80 backdrop-blur-xl border-r border-white/5 flex flex-col">
+            <!-- Logo -->
+            <div class="p-6 border-b border-white/5">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden bg-midnight-700 border border-gold-500/30">
+                        <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 100 100&#39;%3E%3Crect fill=&#39;%231a1a3e&#39; width=&#39;100&#39; height=&#39;100&#39; rx=&#39;20&#39;/%3E%3Cpath fill=&#39;url(%23gold)&#39; d=&#39;M50 15 L65 35 L85 30 L75 50 L85 70 L65 65 L50 85 L35 65 L15 70 L25 50 L15 30 L35 35 Z&#39;/%3E%3Ctext x=&#39;50&#39; y=&#39;58&#39; font-size=&#39;28&#39; font-weight=&#39;bold&#39; fill=&#39;%23e5b80b&#39; text-anchor=&#39;middle&#39;%3ECK%3C/text%3E%3Cdefs%3E%3ClinearGradient id=&#39;gold&#39; x1=&#39;0%25&#39; y1=&#39;0%25&#39; x2=&#39;100%25&#39; y2=&#39;100%25&#39;%3E%3Cstop offset=&#39;0%25&#39; style=&#39;stop-color:%23f4d03f&#39;/%3E%3Cstop offset=&#39;50%25&#39; style=&#39;stop-color:%23e5b80b&#39;/%3E%3Cstop offset=&#39;100%25&#39; style=&#39;stop-color:%23d4a017&#39;/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E" alt="ClipKing" class="w-full h-full object-cover"/>
+                    </div>
+                    <span class="text-xl font-bold gold-gradient-text">ClipKing</span>
+                </a>
+            </div>
+            
+            <!-- Navigation -->
+            <nav class="flex-1 py-6 px-3 space-y-1">
+                <a href="#" class="sidebar-link active flex items-center gap-4 px-4 py-3 rounded-xl text-white">
+                    <svg class="sidebar-icon w-5 h-5 text-gray-400 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    <span class="font-medium">Home</span>
+                </a>
+                
+                <a href="#" class="sidebar-link flex items-center gap-4 px-4 py-3 rounded-xl text-gray-300 hover:text-white">
+                    <svg class="sidebar-icon w-5 h-5 text-gray-400 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                    <span class="font-medium">My Clips</span>
+                </a>
+                
+                <a href="#" class="sidebar-link flex items-center gap-4 px-4 py-3 rounded-xl text-gray-300 hover:text-white">
+                    <svg class="sidebar-icon w-5 h-5 text-gray-400 transition-all" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                    </svg>
+                    <span class="font-medium">Billing</span>
+                </a>
+            </nav>
+            
+            <!-- Logout -->
+            <div class="p-4 border-t border-white/5">
+                <a href="index.html" class="flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-red-400 hover:bg-red-500/10 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    <span class="font-medium">Logout</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto scrollbar-hide">
+            
+            <!-- Header -->
+            <header class="sticky top-0 z-40 glass border-b border-white/5 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">Welcome back, <span class="gold-gradient-text">King</span> 👑</h1>
+                        <p class="text-gray-400 text-sm mt-1">Ready to create some viral content today?</p>
+                    </div>
+                    
+                    <!-- Profile -->
+                    <div class="flex items-center gap-4">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-white font-medium">Creator King</p>
+                            <p class="text-gray-400 text-sm">Pro Plan</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-gold-500/50">
+                            <!-- Profile Image Placeholder -->
+                            <img src="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 100 100&#39;%3E%3Ccircle fill=&#39;%23252550&#39; cx=&#39;50&#39; cy=&#39;50&#39; r=&#39;50&#39;/%3E%3Ccircle fill=&#39;%23e5b80b&#39; cx=&#39;50&#39; cy=&#39;40&#39; r=&#39;20&#39;/%3E%3Cellipse fill=&#39;%23e5b80b&#39; cx=&#39;50&#39; cy=&#39;85&#39; rx=&#39;35&#39; ry=&#39;25&#39;/%3E%3C/svg%3E" alt="Profile" class="w-full h-full object-cover"/>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Dashboard Content -->
+            <div class="p-6 space-y-8">
+                
+                <!-- Video Link Converter -->
+                <section class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-gold-500/10 rounded-full blur-3xl"></div>
+                    
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center">
+                                <svg class="w-5 h-5 text-midnight-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-bold text-white">Video Link Converter</h2>
+                                <p class="text-gray-400 text-sm">Paste a YouTube or social media link to extract viral clips</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <div class="flex-1 relative">
+                                <input type="url" id="videoUrl" placeholder="https://youtube.com/watch?v=..." class="input-field w-full px-5 py-4 rounded-xl text-white placeholder-gray-500 pr-12"/>
+                                <svg class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                                </svg>
+                            </div>
+                            <button onclick="extractClips()" id="extractBtn" class="btn-gold px-8 py-4 rounded-xl text-midnight-900 font-bold gold-glow-hover whitespace-nowrap flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Extract Clips
+                            </button>
+                        </div>
+                        
+                        <!-- Loading Bar (Hidden by default) -->
+                        <div id="loadingContainer" class="hidden mt-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-gold-400 text-sm font-medium flex items-center gap-2">
+                                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    AI is analyzing your video...
+                                </span>
+                                <span id="progressText" class="text-gray-400 text-sm">0%</span>
+                            </div>
+                            <div class="loading-bar"></div>
+                            <p class="text-gray-500 text-xs mt-2">Detecting key moments • Generating captions • Calculating viral scores</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Stats Row -->
+                <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="glass-card rounded-2xl p-5">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-gold-500/20 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-400 text-sm">Total Clips</span>
+                        </div>
+                        <p class="text-2xl font-bold text-white">127</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-5">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-400 text-sm">Completed</span>
+                        </div>
+                        <p class="text-2xl font-bold text-white">98</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-5">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-400 text-sm">Processing</span>
+                        </div>
+                        <p class="text-2xl font-bold text-white">3</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-5">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-400 text-sm">Avg Viral Score</span>
+                        </div>
+                        <p class="text-2xl font-bold gold-gradient-text">87%</p>
+                    </div>
+                </section>
+                
+                <!-- Project Gallery -->
+                <section>
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-white">Your Clips</h2>
+                        <div class="flex items-center gap-2">
+                            <button class="px-4 py-2 rounded-lg bg-gold-500/20 text-gold-400 text-sm font-medium">All</button>
+                            <button class="px-4 py-2 rounded-lg text-gray-400 hover:text-white text-sm font-medium transition-colors">Processing</button>
+                            <button class="px-4 py-2 rounded-lg text-gray-400 hover:text-white text-sm font-medium transition-colors">Completed</button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        
+                        <!-- Clip 1 - Processing -->
+                        <div class="glass-card rounded-2xl overflow-hidden">
+                            <div class="clip-thumbnail aspect-video bg-midnight-700 relative">
+                                <div class="absolute inset-0 bg-gradient-to-br from-purple-500/30 to-blue-500/30"></div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-3 left-3 right-3 z-10">
+                                    <span class="processing-badge px-3 py-1 rounded-full text-blue-400 text-xs font-medium">Processing</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-white font-medium mb-1 truncate">Podcast Interview - Ep.42</h3>
+                                <p class="text-gray-500 text-sm mb-3">Started 2 min ago</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400 text-xs">YouTube • 45:32</span>
+                                    <div class="w-20 h-1.5 bg-midnight-600 rounded-full overflow-hidden">
+                                        <div class="h-full w-2/3 bg-blue-500 rounded-full animate-pulse"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Clip 2 - Completed -->
+                        <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer">
+                            <div class="clip-thumbnail aspect-video bg-midnight-700 relative">
+                                <div class="absolute inset-0 bg-gradient-to-br from-gold-500/20 to-orange-500/20"></div>
+                                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div class="w-14 h-14 rounded-full gold-gradient flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-midnight-900" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="absolute top-3 right-3 z-10">
+                                    <span class="viral-badge px-3 py-1 rounded-full gold-gradient-text text-xs font-bold">94%</span>
+                                </div>
+                                <div class="absolute bottom-3 left-3 z-10">
+                                    <span class="completed-badge px-3 py-1 rounded-full text-green-400 text-xs font-medium">Completed</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-white font-medium mb-1 truncate">Viral Moment - Tutorial</h3>
+                                <p class="text-gray-500 text-sm mb-3">2 hours ago • 5 clips</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400 text-xs">TikTok • 12:45</span>
+                                    <button class="text-gold-400 hover:text-gold-300 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Clip 3 - Completed -->
+                        <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer">
+                            <div class="clip-thumbnail aspect-video bg-midnight-700 relative">
+                                <div class="absolute inset-0 bg-gradient-to-br from-pink-500/20 to-purple-500/20"></div>
+                                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div class="w-14 h-14 rounded-full gold-gradient flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-midnight-900" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="absolute top-3 right-3 z-10">
+                                    <span class="viral-badge px-3 py-1 rounded-full gold-gradient-text text-xs font-bold">89%</span>
+                                </div>
+                                <div class="absolute bottom-3 left-3 z-10">
+                                    <span class="completed-badge px-3 py-1 rounded-full text-green-400 text-xs font-medium">Completed</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-white font-medium mb-1 truncate">Product Review - Tech</h3>
+                                <p class="text-gray-500 text-sm mb-3">Yesterday • 3 clips</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400 text-xs">YouTube • 28:15</span>
+                                    <button class="text-gold-400 hover:text-gold-300 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Clip 4 - Completed -->
+                        <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer">
+                            <div class="clip-thumbnail aspect-video bg-midnight-700 relative">
+                                <div class="absolute inset-0 bg-gradient-to-br from-cyan-500/20 to-blue-500/20"></div>
+                                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div class="w-14 h-14 rounded-full gold-gradient flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-midnight-900" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="absolute top-3 right-3 z-10">
+                                    <span class="viral-badge px-3 py-1 rounded-full gold-gradient-text text-xs font-bold">91%</span>
+                                </div>
+                                <div class="absolute bottom-3 left-3 z-10">
+                                    <span class="completed-badge px-3 py-1 rounded-full text-green-400 text-xs font-medium">Completed</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-white font-medium mb-1 truncate">Gaming Highlights</h3>
+                                <p class="text-gray-500 text-sm mb-3">2 days ago • 8 clips</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400 text-xs">Twitch • 2:15:00</span>
+                                    <button class="text-gold-400 hover:text-gold-300 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Clip 5 - Processing -->
+                        <div class="glass-card rounded-2xl overflow-hidden">
+                            <div class="clip-thumbnail aspect-video bg-midnight-700 relative">
+                                <div class="absolute inset-0 bg-gradient-to-br from-orange-500/30 to-red-500/30"></div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-12 h-12 rounded-full bg-white/10 backdrop-blur flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24">
+                                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-3 left-3 right-3 z-10">
+                                    <span class="processing-badge px-3 py-1 rounded-full text-blue-400 text-xs font-medium">Processing</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-white font-medium mb-1 truncate">Cooking Show - Pasta</h3>
+                                <p class="text-gray-500 text-sm mb-3">Started 15 min ago</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400 text-xs">Instagram • 8:30</span>
+                                    <div class="w-20 h-1.5 bg-midnight-600 rounded-full overflow-hidden">
+                                        <div class="h-full w-1/3 bg-blue-500 rounded-full animate-pulse"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Clip 6 - Completed -->
+                        <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer">
+                            <div class="clip-thumbnail aspect-video bg-midnight-700 relative">
+                                <div class="absolute inset-0 bg-gradient-to-br from-green-500/20 to-emerald-500/20"></div>
+                                <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div class="w-14 h-14 rounded-full gold-gradient flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-midnight-900" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="absolute top-3 right-3 z-10">
+                                    <span class="viral-badge px-3 py-1 rounded-full gold-gradient-text text-xs font-bold">96%</span>
+                                </div>
+                                <div class="absolute bottom-3 left-3 z-10">
+                                    <span class="completed-badge px-3 py-1 rounded-full text-green-400 text-xs font-medium">Completed</span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="text-white font-medium mb-1 truncate">Fitness Workout - Leg Day</h3>
+                                <p class="text-gray-500 text-sm mb-3">3 days ago • 6 clips</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400 text-xs">YouTube • 35:20</span>
+                                    <button class="text-gold-400 hover:text-gold-300 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Extract Clips Function
+        function extractClips() {
+            const urlInput = document.getElementById('videoUrl');
+            const loadingContainer = document.getElementById('loadingContainer');
+            const extractBtn = document.getElementById('extractBtn');
+            const progressText = document.getElementById('progressText');
+            
+            // Validate URL
+            if (!urlInput.value.trim()) {
+                urlInput.focus();
+                urlInput.classList.add('animate-pulse');
+                setTimeout(() => urlInput.classList.remove('animate-pulse'), 500);
+                return;
+            }
+            
+            // Show loading state
+            loadingContainer.classList.remove('hidden');
+            extractBtn.disabled = true;
+            extractBtn.innerHTML = `
+                <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Processing...
+            `;
+            extractBtn.classList.add('opacity-70', 'cursor-not-allowed');
+            
+            // Simulate progress
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                progressText.textContent = Math.floor(progress) + '%';
+                
+                if (progress === 100) {
+                    clearInterval(progressInterval);
+                    
+                    // Complete after a short delay
+                    setTimeout(() => {
+                        loadingContainer.classList.add('hidden');
+                        extractBtn.disabled = false;
+                        extractBtn.innerHTML = `
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Clips Ready!
+                        `;
+                        extractBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                        
+                        // Reset button after 2 seconds
+                        setTimeout(() => {
+                            extractBtn.innerHTML = `
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Extract Clips
+                            `;
+                            urlInput.value = '';
+                            progressText.textContent = '0%';
+                            
+                            // Show success notification (optional)
+                            showNotification('Clips extracted successfully! Check your gallery.');
+                        }, 2000);
+                    }, 500);
+                }
+            }, 200);
+        }
+        
+        // Simple notification function
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-6 right-6 glass-card px-6 py-4 rounded-xl z-50 flex items-center gap-3 animate-[slideIn_0.3s_ease-out]';
+            notification.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <span class="text-white font-medium">${message}</span>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(10px)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('videoUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                extractClips();
+            }
+        });
+    </script>
+
+
+</body></html>
